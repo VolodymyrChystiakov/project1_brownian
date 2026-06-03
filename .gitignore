@@ -1,0 +1,9 @@
+.venv/
+.idea/
+__pycache__/
+*.pyc
+results/snapshots/
+results/plots/
+results/logs/
+results/*.csv
+.DS_Store

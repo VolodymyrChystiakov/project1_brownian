@@ -1,0 +1,52 @@
+from __future__ import annotations
+
+import threading
+import time
+
+from config import SimulationConfig
+from particle import Particle
+from result import SimulationResult
+from simulation_base import SimulationBase
+from snapshots import SnapshotManager
+
+
+class ParticleThreadSimulation(SimulationBase):
+    """One-thread-per-particle version used for comparison."""
+
+    def _move_particle(self, particle: Particle) -> None:
+        old_x, old_y = particle.x, particle.y
+        new_x, new_y = self._next_position(particle)
+        self.grid.move_locked_ordered(old_x, old_y, new_x, new_y)
+        particle.x, particle.y = new_x, new_y
+
+    def run(self) -> SimulationResult:
+        start = time.perf_counter()
+        snapshots = SnapshotManager(self.config.output_dir, "particle_threads")
+        snapshots.capture(0, self.grid.copy_counts_locked())
+
+        for step in range(1, self.config.steps + 1):
+            threads = [threading.Thread(target=self._move_particle, args=(particle,)) for particle in self.particles]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join()
+
+            if step % self.config.snapshot_every == 0 or step == self.config.steps:
+                snapshots.capture(step, self.grid.copy_counts_locked())
+
+        elapsed_ms = (time.perf_counter() - start) * 1000
+        final_total = self.grid.total_particles()
+        status = "OK" if final_total == self.initial_total else "PARTICLE_COUNT_MISMATCH"
+        return SimulationResult(
+            mode="particle_threads",
+            width=self.config.width,
+            height=self.config.height,
+            particles=self.config.particles,
+            steps=self.config.steps,
+            workers=self.config.particles,
+            elapsed_ms=elapsed_ms,
+            initial_total=self.initial_total,
+            final_total=final_total,
+            snapshots=snapshots.count(),
+            status=status,
+        )

@@ -1,0 +1,105 @@
+Project 1 server experiment log
+Python: 3.13.5 (main, May  5 2026, 21:05:52) [GCC 14.2.0]
+Platform: Linux-6.17.13-2-pve-x86_64-with-glibc2.41
+Hardware used in report: 2 x Intel Xeon E5-2697A v4, 128 GB RAM
+
+
+=== /root/brownian_motion_parallel_simulation/.venv/bin/python /root/brownian_motion_parallel_simulation/src/main.py --mode sequential --width 60 --height 60 --particles 1000 --steps 200 --snapshot-every 100 ===
+Mode: sequential
+Grid: 60x60
+Particles: 1000
+Steps: 200
+Workers: 1
+Initial particles: 1000
+Final particles: 1000
+Particles lost: 0
+Snapshots saved: 3
+Elapsed time: 2407.51 ms
+Status: OK
+[command_elapsed_sec=3.71]
+
+=== /root/brownian_motion_parallel_simulation/.venv/bin/python /root/brownian_motion_parallel_simulation/src/main.py --mode unsafe --width 40 --height 40 --particles 1000 --steps 60 --workers 8 --snapshot-every 60 --race-delay 0.00003 ===
+Mode: unsafe
+Grid: 40x40
+Particles: 1000
+Steps: 60
+Workers: 8
+Initial particles: 1000
+Final particles: 978
+Particles lost: 22
+Snapshots saved: 2
+Elapsed time: 2365.04 ms
+Status: RACE_CONDITION_DETECTED
+[command_elapsed_sec=3.19]
+
+=== /root/brownian_motion_parallel_simulation/.venv/bin/python /root/brownian_motion_parallel_simulation/src/main.py --mode locked --width 60 --height 60 --particles 1000 --steps 120 --workers 16 --snapshot-every 120 ===
+Mode: locked
+Grid: 60x60
+Particles: 1000
+Steps: 120
+Workers: 16
+Initial particles: 1000
+Final particles: 1000
+Particles lost: 0
+Snapshots saved: 2
+Elapsed time: 2518.35 ms
+Status: OK
+[command_elapsed_sec=3.90]
+
+=== /root/brownian_motion_parallel_simulation/.venv/bin/python /root/brownian_motion_parallel_simulation/src/main.py --mode thread-pool --width 60 --height 60 --particles 1000 --steps 120 --workers 16 --snapshot-every 120 ===
+Mode: thread_pool
+Grid: 60x60
+Particles: 1000
+Steps: 120
+Workers: 16
+Initial particles: 1000
+Final particles: 1000
+Particles lost: 0
+Snapshots saved: 2
+Elapsed time: 2177.55 ms
+Status: OK
+[command_elapsed_sec=3.55]
+
+=== /root/brownian_motion_parallel_simulation/.venv/bin/python /root/brownian_motion_parallel_simulation/src/main.py --mode particle-threads --width 50 --height 50 --particles 300 --steps 50 --snapshot-every 50 ===
+Mode: particle_threads
+Grid: 50x50
+Particles: 300
+Steps: 50
+Workers: 300
+Initial particles: 300
+Final particles: 300
+Particles lost: 0
+Snapshots saved: 2
+Elapsed time: 4645.46 ms
+Status: OK
+[command_elapsed_sec=6.02]
+
+=== /root/brownian_motion_parallel_simulation/.venv/bin/python /root/brownian_motion_parallel_simulation/src/main.py --mode deadlock-demo ===
+Mode: deadlock_demo
+Elapsed time: 3000.71 ms
+Status: DEADLOCK_DETECTED
+[command_elapsed_sec=3.98]
+
+=== /root/brownian_motion_parallel_simulation/.venv/bin/python /root/brownian_motion_parallel_simulation/src/main.py --mode deadlock-free-demo ===
+Mode: deadlock_free_demo
+Elapsed time: 401.13 ms
+Status: OK
+[command_elapsed_sec=1.61]
+
+=== /root/brownian_motion_parallel_simulation/.venv/bin/python /root/brownian_motion_parallel_simulation/src/main.py --mode benchmark --width 60 --height 60 --particles 1000 --steps 120 --workers 16 --snapshot-every 120 --race-delay 0.00003 ===
+Benchmark completed.
+Results saved to: results/benchmark.csv
+sequential         workers=1    time=   1565.34 ms status=OK final=1000
+locked             workers=1    time=   1986.80 ms status=OK final=1000
+thread_pool        workers=1    time=   1962.02 ms status=OK final=1000
+locked             workers=2    time=   2038.44 ms status=OK final=1000
+thread_pool        workers=2    time=   1988.73 ms status=OK final=1000
+locked             workers=4    time=   2067.19 ms status=OK final=1000
+thread_pool        workers=4    time=   2013.42 ms status=OK final=1000
+locked             workers=8    time=   2275.11 ms status=OK final=1000
+thread_pool        workers=8    time=   2023.55 ms status=OK final=1000
+locked             workers=16   time=   2382.47 ms status=OK final=1000
+thread_pool        workers=16   time=   2097.45 ms status=OK final=1000
+unsafe             workers=16   time=   4842.95 ms status=RACE_CONDITION_DETECTED final=941
+particle_threads   workers=600  time=  11625.78 ms status=OK final=600
+[command_elapsed_sec=43.21]
